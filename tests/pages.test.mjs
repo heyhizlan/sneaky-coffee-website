@@ -5,6 +5,7 @@ import '../pages.mjs'
 for(const path of ['index','our-story','shop','brew-guide','supply','faq','admin']){
  test(path+' has reachable links and no public admin shortcut',()=>{
    const html=readFileSync('public/'+path+'.html','utf8')
+   assert.doesNotMatch(html,/[\u2190-\u21ff\uFE0F]/u)
    assert.equal(html.match(/<h1>/g)?.length,1)
    assert.doesNotMatch(html,/Coffee per cup|id="dose"|id="yield"|type="password"/i)
    if(path!=='admin')assert.doesNotMatch(html,/admin/i)

@@ -1,4 +1,4 @@
-import {clamp,summary,money,supplyPlan,escape as esc} from './shop.mjs'
+import {clamp,summary,money,listPrices,priceLabel,shiftEstimate,escape as esc} from './shop.mjs'
 const $=sel=>document.querySelector(sel), all=sel=>[...document.querySelectorAll(sel)]
 const isAdminPage=location.pathname.replace(/\/$/,'')==='/admin' && !!$('#admin-entry')
 const adminView=view=>view==='admin'||view==='inventory'
@@ -26,7 +26,7 @@ let sentTo='',resendAt=0,resendTimer
 const newSession=location.hash.includes('access_token=')
 const db=window.supabase?.createClient('https://mosjgynkfcrnxbzgzswx.supabase.co','sb_publishable_mxpU-KHRN9xTChhnQqkvhg_vltBO8ld')
 const dialog=$('dialog')
-let settings={},bag={150:0,250:0},size=150,qty=1,active='',user=null,afterLogin='account'
+let settings={...listPrices},bag={150:0,250:0},size=150,qty=1,active='',user=null,afterLogin='account'
 try{
   const saved=JSON.parse(localStorage.getItem('sneaky-cart'))
   for(const g of [150,250])bag[g]=clamp(saved?.[g])
@@ -65,51 +65,19 @@ if($('.hero') && matchMedia('(hover:hover) and (prefers-reduced-motion:no-prefer
    $('.art').style.setProperty('--my',((e.clientY/innerHeight-.5)*24)+'px')
  }
 }
-const guide=[
- ['French press','15g coffee · 240ml water','Grind coarse. Pour just-boiled water over the coffee and stir gently. Steep for four minutes, then press slowly and pour straight away.',240],
- ['Pour-over','15g coffee · 250ml water','Rinse the filter and add medium-fine grounds. Wet with 45ml of water and wait 30 seconds. Pour the rest in slow circles, aiming for three minutes in total.',180],
- ['Espresso','18g coffee · 36g espresso','Grind fine, distribute evenly and tamp level. Start the timer with the pump. Aim for 36g in the cup in around 28 seconds. Adjust the grind to taste.',28],
- ['Cold brew','60g coffee · 600ml water','Mix coarse grounds and cool water in a covered jar. Steep in the fridge for 12 hours, strain and serve over ice.',43200]
-]
-let method=0,remaining,interval,until
-function showTime(){
- const h=Math.floor(remaining/3600),m=Math.floor(remaining/60)%60,s=remaining%60
- $('#timer').textContent=remaining?(interval?'Pause ':'Start ')+(h?h+':':'')+[m,s].map(x=>String(x).padStart(2,'0')).join(':'):'Brew ready! ↻'
-}
-function recipe(i){
- method=i
- clearInterval(interval);interval=null
- const [name,ratio,body,duration]=guide[i]
- remaining=duration
- $('#methods').innerHTML=guide.map(([n],k)=>'<button data-method="'+k+'" aria-pressed="'+(k===i)+'">'+n+'</button>').join('')
- $('#recipe').innerHTML='<h3>'+name+'</h3><p><b>'+ratio+'</b></p><p>'+body+'</p>'
- showTime()
-}
-function timer(){
- if(interval){clearInterval(interval);interval=null}
- else{
-  if(!remaining)remaining=guide[method][3]
-  until=Date.now()+remaining*1000
-  interval=setInterval(()=>{
-   remaining=Math.max(0,Math.ceil((until-Date.now())/1000))
-   if(!remaining){clearInterval(interval);interval=null}
-   showTime()
-  },300)
- }
- showTime()
-}
-if($('#recipe'))recipe(0)
+if($('#lessons'))import('./lessons.mjs').then(({mount})=>mount($('#lessons')))
 function refresh(){
  try{localStorage.setItem('sneaky-cart',JSON.stringify(bag))}catch{}
  $('#count').textContent='('+summary(bag,settings).count+')'
  $('.cart').setAttribute('aria-label','Shopping bag ('+summary(bag,settings).count+')')
+ if($('#drinks'))calculate()
  if(!$('#qty'))return
  $('#qty').textContent=qty
  $('#grams').textContent=size+'g'
  $('.product').classList.toggle('large',size===250)
  all('[data-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.size)===size))
- if(settings.small_sen)$('#p150').textContent=money(settings.small_sen)
- if(settings.large_sen)$('#p250').textContent=money(settings.large_sen)
+ if(settings.small_sen)$('#p150').textContent=priceLabel(settings.small_sen)
+ if(settings.large_sen)$('#p250').textContent=priceLabel(settings.large_sen)
  $('#launch').textContent=settings.taking_orders?(settings.available_g<size?'This size is sold out.':''):'Coming soon. Save your favourites in your bag before launch.'
  $('#add').disabled=!!settings.taking_orders && settings.available_g<size
 }
@@ -117,7 +85,8 @@ function refresh(){
 refresh()
 async function catalog(){
  if(!db)return
- settings=await result(db.from('brew_settings').select('*').eq('id',1).single())
+ const row=await result(db.from('brew_settings').select('*').eq('id',1).single())
+ settings={...row,small_sen:row.small_sen??listPrices.small_sen,large_sen:row.large_sen??listPrices.large_sen,taking_orders:!!(row.taking_orders&&row.small_sen&&row.large_sen)}
  refresh()
 }
 catalog().catch(()=>{if($('#launch'))$('#launch').textContent='The shop is temporarily offline. You can still save a bag.'})
@@ -128,7 +97,7 @@ function cart(){
    return '<div class="item"><img src="pouch.webp" alt=""><div><b>Sneaky Brew · '+g+'g</b><br>'+(p?money(p*bag[g]):'Coffee beans')+'<div class="step"><button data-g="'+g+'" data-step="-1" aria-label="Remove one '+g+'g bag">−</button><b>'+bag[g]+'</b><button data-g="'+g+'" data-step="1" aria-label="Add one '+g+'g bag">+</button></div></div></div>'
  }).join('')
  panel('Your bag',info.count?items+'<b>'+info.grams+'g in total'+(info.subtotal?' · '+money(info.subtotal):'')+'</b>'+
- (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved on this device. Orders open soon.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the brew ↗'),'bag')
+ (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved on this device. Orders open soon.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the brew <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg>'),'bag')
 }
 function menu(open){
  $('#nav').classList.toggle('open',open)
@@ -169,22 +138,41 @@ async function sendCode(email){
  $('input[name="token"]').focus()
 }
 function calculate(){
- const drinks=$('#drinks').valueAsNumber
- const valid=Number.isInteger(drinks)&&drinks>=1&&drinks<=250
- $('[data-act="plan"]').disabled=!valid
- if(!valid){$('#planText').textContent='Enter 1 to 250 drinks.';return}
- const plan=supplyPlan(drinks,$('#drink').value)
+ const form=$('#estimate')
+ const button=$('[data-act="plan"]')
+ const status=$('#planText')
+ const valid=form.checkValidity()
+ button.disabled=!valid
+ $('#figures').hidden=!valid
+ if(!valid){status.textContent='Check the highlighted values to update the estimate.';return}
+ const v=id=>$('#'+id).valueAsNumber
+ const sen=id=>Math.round(v(id)*100)
+ const drinks=v('drinks'),tests=v('tests'),method=$('#drink').value
+ const overhead=sen('overhead')
+ const {plan,beans,revenue,supplies,profit}=shiftEstimate({drinks,tests,method,overhead,selling:sen('selling'),extras:sen('extras')},settings)
  const list=[plan.small?plan.small+' × 150g':'',plan.large?plan.large+' × 250g':''].filter(Boolean)
- $('#planText').textContent=plan.grams+'g needed. Pack '+list.join(' and ')+'.'
+ $('#revenue').textContent=money(revenue)
+ $('#stock').textContent=money(beans)
+ $('#other').textContent=money(supplies)
+ $('#fixed').textContent=money(overhead)
+ $('#outcome').textContent=profit===0?'Break-even':profit<0?'Estimated shift loss':'Estimated shift profit'
+ $('#profit').textContent=money(Math.abs(profit))
+ $('#planDose').textContent=method==='espresso'?'18g per shot':'15g per brew'
+ status.textContent=plan.grams+'g needed. '+list.join(' and ')+' leaves '+plan.spare+'g spare.'
+ button.textContent='Add bags · '+priceLabel(beans)
  const next=[150,250].map(g=>bag[g]+(g===150?plan.small:plan.large))
  if(next.some(n=>n>20)){
-  $('#planText').textContent+=' The bag limit is 20 of each size. Reduce the quantity or empty your bag.'
-  $('[data-act="plan"]').disabled=true
+  status.textContent+=' The bag limit is 20 of each size. Reduce the quantity or empty your bag.'
+  button.disabled=true
   return
  }
  return {small:next[0],large:next[1]}
 }
-if($('#drinks')){$('#drinks').oninput=calculate;$('#drink').onchange=calculate;calculate()}
+if($('#estimate')){
+ $('#estimate').oninput=calculate
+ $('#estimate').onsubmit=e=>e.preventDefault()
+ calculate()
+}
 const tabs=(items,selected)=>'<div class="tabs">'+items.map(([key,label])=>'<button data-act="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')+'</div>'
 const addressFields=(p={},required=false)=>'<label>Full name<input autocomplete="name" maxlength="90" name="customer" required value="'+esc(p?.name)+'"></label><label>Delivery address<textarea name="destination" autocomplete="street-address" maxlength="450" placeholder="Street, city, postcode and state" '+(required?'required minlength="10"':'')+'>'+esc(p?.address)+'</textarea></label>'
 const statuses=['Requested','Confirmed','Packed','Shipped','Delivered','Cancelled']
@@ -235,15 +223,14 @@ document.addEventListener('click',async e=>{
  if(!b?.matches('.hamb'))menu(false)
  if(!b)return
  const d=b.dataset
- if(d.method)return recipe(Number(d.method))
+
  if(d.size){size=+d.size;qty=1;return refresh()}
  if(d.step){bag[d.g]=clamp(bag[d.g]+Number(d.step));refresh();return cart()}
  if(d.reorder){[bag[150],bag[250]]=d.reorder.split(',').map(x=>clamp(+x));refresh();return cart()}
  try{
  switch(d.act){
   case 'menu':menu(!$('#nav').classList.contains('open'));break
-  case 'timer':timer();break
-  case 'reset':recipe(method);break
+
   case 'more':case 'less':qty=clamp(qty+(d.act==='more'?1:-1),1);refresh();break
   case 'add':bag[size]=clamp(bag[size]+qty);qty=1;refresh();cart();break
   case 'bag':cart();break
@@ -256,7 +243,7 @@ document.addEventListener('click',async e=>{
    refresh();cart();break
   }
   case 'print':window.print();break
-  case 'preview':panel('Checkout','<p>'+bag[150]+' × 150g · '+bag[250]+' × 250g</p><p>Prices and delivery will be announced at launch. No order or payment has been submitted.</p>'+btn('bag','Back to bag'));break
+  case 'preview':panel('Checkout','<p>'+bag[150]+' × 150g · '+bag[250]+' × 250g</p><p>Subtotal · '+money(summary(bag,settings).subtotal)+'</p><p>Preview only. Delivery is excluded. No order or payment has been submitted.</p>'+btn('bag','Back to bag'));break
   case 'social':panel(b.querySelector('img').alt,'Our official page is coming soon.'+btn('close','Got it'));break
   case 'privacy':panel('Privacy','<p>Your bag stays on this browser. In demo mode, your email and sample profile stay in this tab until you sign out or close it. Use fictional details to try the forms.</p><p>This shop does not collect card details. Fonts may load from Adobe.</p>');break
   case 'account':case 'orders':case 'admin':case 'inventory':case 'checkout':await dashboard(d.act);break

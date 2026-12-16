@@ -15,15 +15,32 @@ export function escape(str){
   return String(str??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 }
 
-export function supplyPlan(drinks,method){
- const grams=drinks*(method==='espresso'?18:15)
- // Only two pack sizes. Minimise leftover coffee, then the number of bags.
- let best
- for(let large=0;large<=Math.ceil(grams/250);large++){
+
+export const listPrices={small_sen:5500,large_sen:8000,shipping_sen:0}
+export const priceLabel=sen=>'RM'+(sen/100).toFixed(sen%100?2:0)
+
+// Choose the cheapest combination of full bags. Break ties on leftover grams.
+export function supplyPlan(drinks,method,prices=listPrices,tests=0){
+ const grams=(drinks+tests)*(method==='espresso'?18:15)
+ let best,lowest=Infinity
+ for(let large=0;large<=Math.min(20,Math.ceil(grams/250));large++){
   const small=Math.max(0,Math.ceil((grams-250*large)/150))
+  if(small>20)continue
   const spare=large*250+small*150-grams
-  if(!best||spare<best.spare||(spare===best.spare && small+large<best.large+best.small))
+  const cost=small*prices.small_sen+large*prices.large_sen
+  if(cost<lowest||(cost===lowest && spare<best.spare)){
     best={small,large,grams,spare}
+    lowest=cost
+  }
  }
  return best
+}
+
+export function shiftEstimate({drinks,method,tests,selling,extras,overhead},prices=listPrices){
+ const plan=supplyPlan(drinks,method,prices,tests)
+ const beans=plan.small*prices.small_sen+plan.large*prices.large_sen
+ const revenue=drinks*selling
+ const supplies=drinks*extras
+ const cost=beans+supplies+overhead
+ return {plan,beans,revenue,supplies,cost,profit:revenue-cost}
 }
