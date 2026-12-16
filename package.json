@@ -1,0 +1,17 @@
+{
+  "name": "sneaky-brew",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "2.57.4",
+    "@fontsource/archivo-black": "^5.2.0",
+    "@fontsource-variable/dm-sans": "^5.2.0",
+    "simple-icons": "14.15.0"
+  }
+}
+
