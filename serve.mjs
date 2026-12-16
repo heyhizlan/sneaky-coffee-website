@@ -5,7 +5,7 @@ const types={'.html':'text/html; charset=UTF-8','.css':'text/css','.js':'applica
 createServer(async(req,res)=>{
   const name=new URL(req.url,'http://localhost').pathname.slice(1)||'index.html'
   try{
-    const file=resolve('public',name)
+    const file=resolve('public',extname(name)?name:name+'.html')
     if(!file.startsWith(resolve('public')+sep))throw Error()
     const data=await readFile(file)
     res.writeHead(200,{'content-type':types[extname(file)]||'application/octet-stream'}).end(data)

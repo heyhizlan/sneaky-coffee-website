@@ -10,7 +10,20 @@ export function summary(bag,settings){
     open:Boolean(count && priced && settings.taking_orders && settings.available_g>=grams)}
 }
 export const money=sen=>'RM '+(sen/100).toFixed(2)
-export const cups=(size,dose)=>Math.floor(size/dose)
+
 export function escape(str){
   return String(str??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
+}
+
+export function supplyPlan(drinks,method){
+ const grams=drinks*(method==='espresso'?18:15)
+ // Only two pack sizes. Minimise leftover coffee, then the number of bags.
+ let best
+ for(let large=0;large<=Math.ceil(grams/250);large++){
+  const small=Math.max(0,Math.ceil((grams-250*large)/150))
+  const spare=large*250+small*150-grams
+  if(!best||spare<best.spare||(spare===best.spare && small+large<best.large+best.small))
+    best={small,large,grams,spare}
+ }
+ return best
 }

@@ -10,3 +10,5 @@ for (const [from,to] of [
 for(const name of ['Shopee','Tiktok','Facebook','Instagram','Threads']){
   writeFileSync(dest+name+'.svg',icons['si'+name].svg)
 }
+
+await import('./pages.mjs')

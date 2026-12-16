@@ -2,11 +2,11 @@
 <html lang="en-MY">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sneaky Brew • Roasted Coffee Beans</title>
-<meta name="description" content="Sneak a coffee break into your day. Discover Sneaky Brew coffee in 150g and 250g bags and find your brew recipe.">
+<title>Sneaky Brew • Coffee beans & free brew guides</title>
+<meta name="description" content="One coffee, two bag sizes and a free brewing guide. Learn to brew at home or serve your first customers with Sneaky Brew.">
 <meta name="theme-color" content="#004a3b"><link rel="icon" href="favicon.svg">
-<link rel="preload" href="pouch.webp" as="image"><link rel="preload" href="vendor/display.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://use.typekit.net/wel1ird.css" media="print" id="typekit">
+<link rel="preload" href="pouch.webp" as="image">
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="https://use.typekit.net/wel1ird.css" >
 <script defer src="vendor/supabase.js"></script><script type="module" src="main.mjs"></script>
 </head>
 <body id="top">
@@ -17,18 +17,18 @@
 <symbol id="bag" viewBox="0 0 24 24"><path d="M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4"/></symbol>
 <symbol id="smile" viewBox="0 0 80 80"><g fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 29h48q1 35-24 35T11 29Zm48 3q23-5 8 13l-11 4M11 67h53M29 19l-4-5 5-6M42 19l-4-5 5-6M25 48q10 13 20 0M26 40v2m16-2v2"/></g></symbol>
 </svg>
-<header><a href="#top" class="logo" aria-label="Sneaky Brew home"><svg><use href="#mark"/></svg>Sneaky Brew</a>
-<nav id="nav"><a href="#shop">Shop</a><a href="#story">Our Story</a><a href="#guide">Brew Guide</a><a href="#faq">FAQ</a></nav>
+<header><a href="/" class="logo" aria-label="Sneaky Brew home"><svg><use href="#mark"/></svg>Sneaky Brew</a>
+<nav id="nav"><a href="/shop">Shop</a><a href="/our-story">Our Story</a><a href="/brew-guide">Brew Guide</a><a href="/supply">Café Supply</a><a href="/faq">FAQ</a></nav>
 <div class="tools"><button class="icon" aria-label="My account" data-act="account"><svg><use href="#user"/></svg></button>
-<button class="cart" data-act="bag"><svg><use href="#bag"/></svg><span>Bag</span> <b id="count">(0)</b></button>
+<button class="cart" aria-label="Shopping bag" data-act="bag"><svg><use href="#bag"/></svg><span>Bag</span> <b id="count">(0)</b></button>
 <button class="hamb" aria-label="Menu" aria-controls="nav" aria-expanded="false" data-act="menu"><i></i><i></i></button></div></header>
 <main>
 <section class="hero grain">
 <div class="stage">
 <div class="pitch">
 <h1><span>Sneak in</span><span>a <em>brew.</em></span></h1>
-<p>Good coffee for the moments you steal for yourself. One roast, two bag sizes.</p>
-<div class="actions"><a class="pill" href="#shop">Shop the brew <svg><use href="#arrow"/></svg></a><a class="under" href="#story">Our story</a></div>
+<p>Coffee beans with a free, step-by-step recipe on the bag. From your first brew to your first sale.</p>
+<div class="actions"><a class="pill" href="/shop">Shop the brew <svg><use href="#arrow"/></svg></a><a class="under" href="/our-story">Our story</a></div>
 </div>
 <div class="art">
 <svg class="shapes" viewBox="0 0 620 600" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="15" stroke-linejoin="round">
@@ -39,42 +39,27 @@
 <path d="m363 562 45-45 44 44 1-82"/></g></svg>
 <div class="levitate"><img src="pouch.webp" fetchpriority="high" width="1024" height="1536" alt="Sneaky Brew roasted coffee beans in a sunset orange and deep teal bag"></div>
 <img class="bean b1" src="bean.webp" alt=""><img class="bean b2" src="bean.webp" alt=""><img class="bean b3" src="bean.webp" alt=""><img class="bean b4" src="bean.webp" alt="">
-<a href="#shop" class="stamp" aria-label="Find your coffee">
+<a href="/shop" class="stamp" aria-label="Find your coffee">
 <svg viewBox="0 0 120 120" aria-hidden="true"><defs><path id="ring" d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1 -88 0"/></defs><text><textPath href="#ring" textLength="275">SNEAKY BREW ✳ SNEAKY BREW ✳ </textPath></text><use href="#smile" x="22" y="22" width="76" height="76"/></svg></a>
 </div></div>
 <a class="down" href="#story"><svg><use href="#arrow"/></svg>Scroll to explore</a>
 </section>
 <div class="tape" aria-hidden="true"><div id="ticker"></div></div>
 <section id="story" class="split reveal"><div class="photo"><img src="break.webp" alt="Two friends sharing a coffee break in the sun" loading="lazy"></div>
-<div class="copy"><small><svg><use href="#mark"/></svg>Our story</small><h2>Five minutes.<br><em>All yours.</em></h2>
-<p>Ever said “I’m making coffee” when what you really meant was “I need a minute”?</p>
-<p>That’s how Sneaky Brew got its name. It’s the little break you sneak in while the kettle boils. The first sip before anyone asks you for anything. Sometimes, it’s the cup you make for two.</p>
-<p>We kept the choice simple. One coffee, in a bag that fits the way you brew.</p><a href="#shop" class="under">Find your size ↘</a></div></section>
+<div class="copy"><small><svg><use href="#mark"/></svg>The Sneaky way</small><h2>Beans in.<br><em>Recipe on.</em></h2>
+<p>You open a bag of coffee. Now what? We put the grind, measurements and timing right on the pack. Follow along with our free timer, then tweak the next brew to your taste.</p>
+<a href="/brew-guide" class="under">Try the brew guide ↗</a></div></section>
 <section id="shop" class="split reveal">
 <div class="product grain"><div id="pattern"></div><img src="pouch.webp" alt="Sneaky Brew coffee pouch" loading="lazy"><b id="grams">150g</b></div>
 <div class="copy"><small><svg><use href="#mark"/></svg>The shop</small><h2>Sneaky<br> <em>coffee beans.</em></h2>
-<p id="description">One roast in two sizes. Try a little or stock up for your daily cup.</p>
+<p id="description">Same coffee, two sizes. Every bag comes with a beginner-friendly recipe and our free café prep sheet.</p>
 <div class="sizes"><button data-size="150" aria-pressed="true">150g<span id="p150">The curious one</span></button><button data-size="250" aria-pressed="false">250g<span id="p250">The regular</span></button></div>
-<label class="dose">Coffee per cup <b id="doseText">15g</b><input type="range" id="dose" min="10" max="25" value="15"></label>
-<p id="yield" aria-live="polite"></p>
 <div class="buy"><div class="step"><button aria-label="Decrease quantity" data-act="less">−</button><b id="qty">1</b><button aria-label="Increase quantity" data-act="more">+</button></div><button class="pill" id="add" data-act="add">Add to bag <svg><use href="#bag"/></svg></button></div>
-<p class="fine" id="launch"></p></div></section>
-<section id="guide" class="reveal grain"><div class="guidewrap">
-<div><small><svg><use href="#mark"/></svg>Brew guide</small><h2>How do<br>you <em>brew?</em></h2>
-<div id="methods"></div></div>
-<div class="recipe"><div id="recipe" aria-live="polite"></div><button id="timer" class="pill" data-act="timer"></button><button class="under" data-act="reset">Reset</button></div>
-</div></section>
-<section id="faq" class="reveal"><h2>Curious<em>?</em></h2>
-<div>
-<details><summary>What’s the difference between the two bags?</summary><p>Just the weight. You get the same coffee in both. The 150g bag is a good first taste, and the 250g bag gives you more mornings between refills.</p></details>
-<details><summary>How many cups can I make?</summary><p>At 15g per cup, a 150g bag makes 10 cups and a 250g bag makes 16 full cups with 10g left. <a href="#shop">Adjust your dose</a> to get your own estimate.</p></details>
-<details><summary>How should I store my coffee?</summary><p>Reseal the pouch after each brew and keep it somewhere cool, dry and away from direct sunlight.</p></details>
-<details><summary>Which brewing method should I start with?</summary><p>Try a French press for an easy first brew. Use a coarse grind and follow our <a href="#guide">step-by-step guide</a>.</p></details>
-<details><summary>How do I track my order?</summary><p>Open <button class="under" data-act="account">your account</button> to see your order status and tracking number once your parcel ships.</p></details>
-</div></section>
+<p class="fine" id="launch"></p><a class="under" href="/brew-guide">See the free guide ↗</a></div></section>
+<section class="split trade reveal"><div class="copy"><small><svg><use href="#mark"/></svg>For stalls &amp; cafés</small><h2>Your first<br><em>sale.</em></h2><p>Testing a weekend coffee cart? Teach yourself one drink, then use the same free prep sheet to teach your crew.</p><a href="/supply" class="under">Plan your first service ↗</a></div><div class="photo"><img loading="lazy" src="barista.webp" alt="A barista pouring espresso into iced milk"></div></section>
 </main>
 <footer class="reveal grain"><div class="foothead"><h2>Stay sneaky.</h2><a href="#top" aria-label="Back to top"><svg><use href="#arrow"/></svg></a></div>
 <div class="footrow"><div><small>Find us</small><div id="socials"></div></div><div><small id="payTitle">Planned payment options</small><div class="payments" aria-label="Visa, Mastercard, Alipay Plus, Touch ’n Go eWallet and FPX"><b>VISA</b><b aria-label="Mastercard"><i></i></b><b>Alipay+</b><b>Touch ’n Go<br>eWallet</b><b>FPX</b></div></div></div>
-<div class="footrow base"><span>© 2026 Sneaky Brew</span><button data-act="account">My account</button><button data-act="admin">Admin</button><button data-act="privacy">Privacy</button></div></footer>
+<div class="footrow base"><span>© 2026 Sneaky Brew</span><button data-act="account">My account</button><button data-act="privacy">Privacy</button></div></footer>
 <dialog aria-labelledby="title"><div class="panel"><div class="panelhead"><h2 id="title"></h2><button data-act="close" aria-label="Close">×</button></div><div id="content"></div><p id="message" role="status"></p></div></dialog>
 </body></html>

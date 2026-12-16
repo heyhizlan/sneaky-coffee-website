@@ -1,6 +1,29 @@
-import {clamp,summary,money,cups,escape as esc} from './shop.mjs'
+import {clamp,summary,money,supplyPlan,escape as esc} from './shop.mjs'
 const $=sel=>document.querySelector(sel), all=sel=>[...document.querySelectorAll(sel)]
-$('#typekit').media='all'
+const isAdminPage=location.pathname.replace(/\/$/,'')==='/admin' && !!$('#admin-entry')
+const adminView=view=>view==='admin'||view==='inventory'
+// Demo sessions never become Supabase users or receive database permissions.
+const demoMode=true
+const testCode='12345678'
+let demoProfile=null
+try{if(demoMode)demoProfile=JSON.parse(sessionStorage.getItem('brew-demo'))}catch{}
+function setDemo(profile){
+ demoProfile=profile
+ try{
+  if(profile)sessionStorage.setItem('brew-demo',JSON.stringify(profile))
+  else sessionStorage.removeItem('brew-demo')
+ }catch{}
+}
+function previewAccount(view){
+ if(view==='checkout')return cart()
+ const links=tabs([['account','Profile'],['orders','My orders']],view)
+ panel('My account',links+'<p class="fine">Demo profile · Only saved in this tab</p>'+
+  (view==='orders'?'<p>No orders yet.</p>'+btn('shop','Shop the brew'):
+   '<p>'+esc(demoProfile.email)+'</p><form data-form="demo">'+addressFields(demoProfile)+'<button class="pill">Save profile</button></form>')+
+   btn('logout','Sign out','under'),view)
+}
+let sentTo='',resendAt=0,resendTimer
+const newSession=location.hash.includes('access_token=')
 const db=window.supabase?.createClient('https://mosjgynkfcrnxbzgzswx.supabase.co','sb_publishable_mxpU-KHRN9xTChhnQqkvhg_vltBO8ld')
 const dialog=$('dialog')
 let settings={},bag={150:0,250:0},size=150,qty=1,active='',user=null,afterLogin='account'
@@ -18,14 +41,14 @@ function panel(title,html,view=''){
   if(!dialog.open)dialog.showModal()
   dialog.scrollTop=0
 }
-function handle(err){setMsg(err.message||'Something went wrong. Please retry.')}
+function handle(err){setMsg(err.code==='email_address_not_authorized'?'Email sign-in is limited to the project team during setup.':err.message||'Something went wrong. Please retry.')}
 async function result(query){
   const {data,error}=await query
   if(error)throw error
   return data
 }
 const mark='<svg><use href="#mark"/></svg>'
-$('#ticker').innerHTML=('<span>'+('Roasted coffee beans'+mark+'Sneaky Brew'+mark+'One roast, two sizes'+mark+'Take a coffee break'+mark).repeat(2)+'</span>').repeat(2)
+if($('#ticker'))$('#ticker').innerHTML=('<span>'+('Roasted coffee beans'+mark+'Sneaky Brew'+mark+'One roast, two sizes'+mark+'Free brew guide'+mark).repeat(2)+'</span>').repeat(2)
 const socials={Shopee:'',Tiktok:'',Facebook:'',Instagram:'',Threads:''}
 $('#socials').innerHTML=Object.entries(socials).map(([name,url])=>{
  const icon='<img src="vendor/'+name+'.svg" alt="'+(name==='Tiktok'?'TikTok':name)+'">'
@@ -36,7 +59,7 @@ const reveal=new IntersectionObserver(entries=>entries.forEach(e=>{
 }),{rootMargin:'0px 0px 2% 0px'})
 all('.reveal').forEach(el=>{if(el.getBoundingClientRect().top>innerHeight)el.classList.add('waiting');reveal.observe(el)})
 addEventListener('scroll',()=>$('header').classList.toggle('stuck',scrollY>80),{passive:true})
-if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+if($('.hero') && matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
  $('.hero').onpointermove=e=>{
    $('.art').style.setProperty('--mx',((e.clientX/innerWidth-.5)*32)+'px')
    $('.art').style.setProperty('--my',((e.clientY/innerHeight-.5)*24)+'px')
@@ -75,30 +98,29 @@ function timer(){
  }
  showTime()
 }
-recipe(0)
+if($('#recipe'))recipe(0)
 function refresh(){
  try{localStorage.setItem('sneaky-cart',JSON.stringify(bag))}catch{}
  $('#count').textContent='('+summary(bag,settings).count+')'
+ $('.cart').setAttribute('aria-label','Shopping bag ('+summary(bag,settings).count+')')
+ if(!$('#qty'))return
  $('#qty').textContent=qty
  $('#grams').textContent=size+'g'
  $('.product').classList.toggle('large',size===250)
  all('[data-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.size)===size))
- const dose=Number($('#dose').value),price=size===150?settings.small_sen:settings.large_sen
- $('#doseText').textContent=dose+'g'
- $('#yield').textContent=cups(size,dose)+' full cups per bag'+(price?' · '+money(price*dose/size)+' per cup':'')
  if(settings.small_sen)$('#p150').textContent=money(settings.small_sen)
  if(settings.large_sen)$('#p250').textContent=money(settings.large_sen)
  $('#launch').textContent=settings.taking_orders?(settings.available_g<size?'This size is sold out.':''):'Coming soon. Save your favourites in your bag before launch.'
  $('#add').disabled=!!settings.taking_orders && settings.available_g<size
 }
-$('#dose').oninput=refresh
+
 refresh()
 async function catalog(){
  if(!db)return
  settings=await result(db.from('brew_settings').select('*').eq('id',1).single())
  refresh()
 }
-catalog().catch(()=>{$('#launch').textContent='The shop is temporarily offline. You can still save a bag.'})
+catalog().catch(()=>{if($('#launch'))$('#launch').textContent='The shop is temporarily offline. You can still save a bag.'})
 function cart(){
  const info=summary(bag,settings)
  const items=[150,250].filter(g=>bag[g]).map(g=>{
@@ -112,14 +134,57 @@ function menu(open){
  $('#nav').classList.toggle('open',open)
  $('.hamb').setAttribute('aria-expanded',open)
 }
-function auth(mode='login'){
- const reg=mode==='register',forgot=mode==='forgot',change=mode==='password'
- const title=change?'New password':forgot?'Reset password':reg?'Join the club':afterLogin==='admin'?'Admin login':'Welcome back'
- panel(title,'<form data-form="'+mode+'">'+(change?'':'<label>Email<input type="email" name="email" autocomplete="email" required></label>')+
- (forgot?'':'<label>Password<input type="password" name="password" minlength="8" autocomplete="'+(reg||change?'new':'current')+'-password" required></label>')+
- '<button class="pill">'+(change?'Save password':forgot?'Send reset link':reg?'Create account':'Sign in')+'</button></form>'+
- (change?'':reg||forgot?btn('login','Back to sign in','under'):btn('forgot','Forgot password?','under')+(afterLogin!=='admin'?btn('register','Create an account','under'):'')),mode)
+function auth(){
+ const manager=adminView(afterLogin)
+ if(manager&&!isAdminPage)return
+ panel(manager?'Admin login':'Your account',
+  '<p>'+(manager?'Use your authorised shop email.':'Enter your email to sign in or create an account.')+'</p>'+
+  (demoMode?'<p class="fine">Demo mode · No email will be sent.</p>':'')+
+  '<form data-form="email"><label>Email address<input type="email" name="email" autocomplete="email" autocapitalize="none" required value="'+esc(sentTo)+'"></label>'+
+  '<button class="pill">'+(demoMode?'Continue':'Send code')+'</button></form>','email')
 }
+async function sendCode(email){
+ const manager=adminView(afterLogin)
+ if(manager&&!isAdminPage)return
+ if(email!==sentTo || Date.now()>=resendAt){
+  if(!demoMode)await result(db.auth.signInWithOtp({email,options:{shouldCreateUser:!manager,emailRedirectTo:location.origin+'/'}}))
+  sentTo=email
+  resendAt=Date.now()+(demoMode?0:60000)
+ }
+ if(!dialog.open)return
+ panel('Enter code','<p>'+esc(email)+'</p>'+(demoMode?
+  '<p class="demo">'+(manager?'Staff access is restricted. Demo codes cannot open this dashboard.':'Use demo code <b>'+testCode+'</b>. No email was sent.')+'</p>':
+  '<p>Enter the 8-digit code we sent to your inbox.</p>')+
+  '<form data-form="verify"><label>One-time code<input type="text" autocomplete="one-time-code" inputmode="numeric" name="token" pattern="[0-9]{8}" maxlength="8" placeholder="00000000" required></label>'+
+  '<button class="pill">Verify code</button></form>'+btn('resend','Resend code','under')+btn('login','Use another email','under'),'verify')
+ const resend=$('[data-act="resend"]')
+ clearInterval(resendTimer)
+ function tick(){
+  const wait=Math.ceil((resendAt-Date.now())/1000)
+  resend.disabled=wait>0
+  resend.textContent=wait>0?'Resend in '+wait+'s':'Resend code'
+  if(wait<=0||!resend.isConnected)clearInterval(resendTimer)
+ }
+ resendTimer=setInterval(tick,1000);tick()
+ $('input[name="token"]').focus()
+}
+function calculate(){
+ const drinks=$('#drinks').valueAsNumber
+ const valid=Number.isInteger(drinks)&&drinks>=1&&drinks<=250
+ $('[data-act="plan"]').disabled=!valid
+ if(!valid){$('#planText').textContent='Enter 1 to 250 drinks.';return}
+ const plan=supplyPlan(drinks,$('#drink').value)
+ const list=[plan.small?plan.small+' × 150g':'',plan.large?plan.large+' × 250g':''].filter(Boolean)
+ $('#planText').textContent=plan.grams+'g needed. Pack '+list.join(' and ')+'.'
+ const next=[150,250].map(g=>bag[g]+(g===150?plan.small:plan.large))
+ if(next.some(n=>n>20)){
+  $('#planText').textContent+=' The bag limit is 20 of each size. Reduce the quantity or empty your bag.'
+  $('[data-act="plan"]').disabled=true
+  return
+ }
+ return {small:next[0],large:next[1]}
+}
+if($('#drinks')){$('#drinks').oninput=calculate;$('#drink').onchange=calculate;calculate()}
 const tabs=(items,selected)=>'<div class="tabs">'+items.map(([key,label])=>'<button data-act="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')+'</div>'
 const addressFields=(p={},required=false)=>'<label>Full name<input autocomplete="name" maxlength="90" name="customer" required value="'+esc(p?.name)+'"></label><label>Delivery address<textarea name="destination" autocomplete="street-address" maxlength="450" placeholder="Street, city, postcode and state" '+(required?'required minlength="10"':'')+'>'+esc(p?.address)+'</textarea></label>'
 const statuses=['Requested','Confirmed','Packed','Shipped','Delivered','Cancelled']
@@ -131,9 +196,11 @@ function numberField(label,name,v,grams=false){
  return '<label>'+label+'<input type="number" name="'+name+'" min="'+(grams||name==='shipping_sen'?0:1)+'" step="'+(grams?1:.01)+'" required value="'+(v==null?'':grams?v:(v/100).toFixed(2))+'"></label>'
 }
 async function dashboard(view){
- const admin=['admin','inventory'].includes(view)
+ const admin=adminView(view)
+ if(admin&&!isAdminPage)return
  afterLogin=view
- if(!db)return panel('Account','Accounts are temporarily unavailable.')
+ if(demoMode&&!admin&&!user&&demoProfile)return previewAccount(view)
+ if(!db&&!demoMode)return panel('Account','Accounts are temporarily unavailable.')
  if(!user)return auth()
  if(admin && user.app_metadata?.brew_admin!==true)return panel('Admin','<p>This account does not have shop management access.</p>'+btn('account','My profile')+btn('logout','Sign out','under'))
  panel(admin?'Shop admin':view==='checkout'?'Checkout':'My account','Loading…',view)
@@ -153,14 +220,14 @@ async function dashboard(view){
     const info=summary(bag,settings)
     if(!info.open)return cart()
     html='<p>'+info.count+' bags · '+money(info.subtotal)+'<br>Delivery · '+money(settings.shipping_sen)+'</p><h3>Total '+money(info.total)+'</h3><p>We’ll confirm your request by email. No payment is taken here.</p><form data-form="checkout" data-id="'+crypto.randomUUID()+'">'+addressFields(p,true)+'<button class="pill">Request order</button></form>'+btn('bag','Back to bag','under')
-   }else html+='<p>'+esc(user.email)+'</p><form data-form="account">'+addressFields(p)+'<button class="pill">Save profile</button></form>'+btn('password','Change password','under')+(user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
+   }else html+='<p>'+esc(user.email)+'</p><form data-form="account">'+addressFields(p)+'<button class="pill">Save profile</button></form>'+(isAdminPage&&user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
  }
  if(active===view && dialog.open)panel($('#title').textContent,html+btn('logout','Sign out','under'),view)
 }
 db?.auth.onAuthStateChange((event,session)=>{
  user=session?.user||null
- if(event==='PASSWORD_RECOVERY')auth('password')
- if(event==='SIGNED_OUT')dialog.close()
+ if(event==='INITIAL_SESSION' && (isAdminPage || (newSession&&user)))setTimeout(()=>dashboard(isAdminPage?'admin':'account').catch(handle),0)
+ if(event==='SIGNED_OUT'){sentTo='';resendAt=0;dialog.close()}
 })
 dialog.addEventListener('close',()=>{active='';$('#content').replaceChildren()})
 document.addEventListener('click',async e=>{
@@ -181,33 +248,47 @@ document.addEventListener('click',async e=>{
   case 'add':bag[size]=clamp(bag[size]+qty);qty=1;refresh();cart();break
   case 'bag':cart();break
   case 'close':dialog.close();break
-  case 'shop':dialog.close();location.hash='shop';break
+  case 'shop':dialog.close();location.href='/shop';break
+  case 'plan':{
+   const plan=calculate()
+   if(!plan)return
+   bag={150:plan.small,250:plan.large}
+   refresh();cart();break
+  }
+  case 'print':window.print();break
   case 'preview':panel('Checkout','<p>'+bag[150]+' × 150g · '+bag[250]+' × 250g</p><p>Prices and delivery will be announced at launch. No order or payment has been submitted.</p>'+btn('bag','Back to bag'));break
   case 'social':panel(b.querySelector('img').alt,'Our official page is coming soon.'+btn('close','Got it'));break
-  case 'privacy':panel('Privacy','<p>Your bag stays on this browser. Supabase handles sign-in and stores your profile, saved address and orders. We use these details to manage your account and fulfil requests.</p><p>This shop does not collect card details. Fonts may load from Adobe.</p>');break
+  case 'privacy':panel('Privacy','<p>Your bag stays on this browser. In demo mode, your email and sample profile stay in this tab until you sign out or close it. Use fictional details to try the forms.</p><p>This shop does not collect card details. Fonts may load from Adobe.</p>');break
   case 'account':case 'orders':case 'admin':case 'inventory':case 'checkout':await dashboard(d.act);break
-  case 'login':case 'register':case 'forgot':case 'password':auth(d.act);break
-  case 'logout':await result(db.auth.signOut({scope:'local'}));dialog.close();break
+  case 'login':auth();break
+  case 'resend':b.disabled=true;try{await sendCode(sentTo);if(demoMode)setMsg('Demo code refreshed. No email was sent.')}finally{if(b.isConnected)b.disabled=false}break
+  case 'logout':setDemo(null);sentTo='';resendAt=0;if(user)await result(db.auth.signOut({scope:'local'}));dialog.close();break
  }
  }catch(err){handle(err)}
 })
 dialog.addEventListener('submit',async e=>{
  e.preventDefault()
  const f=e.target,d=Object.fromEntries(new FormData(f)),{form,id}=f.dataset
- const login={email:d.email,password:d.password},url=location.origin+'/'
  e.submitter.disabled=true
  setMsg('Please wait…')
  try{
  switch(form){
-  case 'login':user=(await result(db.auth.signInWithPassword(login))).user;await dashboard(afterLogin);break
-  case 'register':{
-   const data=await result(db.auth.signUp({...login,options:{emailRedirectTo:url}}))
-   if(data.session){user=data.user;await dashboard(afterLogin)}
-   else panel('Check your email','Open the confirmation link to finish setting up your account.'+btn('login','Sign in'))
+  case 'email':await sendCode(d.email.trim().toLowerCase());break
+  case 'demo':setDemo({...demoProfile,name:d.customer.trim(),address:d.destination.trim()});setMsg('Saved in this tab.');break
+  case 'verify':{
+   if(demoMode){
+    if(adminView(afterLogin))throw Error('Demo sign-in is disabled for staff.')
+    if(d.token!==testCode)throw Error('Try the 8-digit demo code shown above.')
+    setDemo({email:sentTo,name:'',address:''})
+    sentTo='';resendAt=0
+    previewAccount(afterLogin);break
+   }
+   const data=await result(db.auth.verifyOtp({email:sentTo,token:d.token.trim(),type:'email'}))
+   if(!data.session)throw Error('Please request another code.')
+   user=data.user;sentTo='';resendAt=0
+   await dashboard(afterLogin)
    break
   }
-  case 'forgot':await result(db.auth.resetPasswordForEmail(d.email,{redirectTo:url}));setMsg('If your email is registered, check your inbox for a reset link.');break
-  case 'password':await result(db.auth.updateUser({password:d.password}));await dashboard('account');setMsg('Password updated.');break
   case 'account':await result(db.from('brew_profiles').upsert({id:user.id,name:d.customer.trim(),address:d.destination.trim()}));setMsg('Profile saved.');break
   case 'inventory':{
     const values={available_g:+d.available_g,taking_orders:!!d.taking_orders}

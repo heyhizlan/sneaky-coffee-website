@@ -1,6 +1,6 @@
 import test from 'node:test'
 import {strict as assert} from 'node:assert'
-import {summary,clamp,cups,money,escape} from '../public/shop.mjs'
+import {summary,clamp,supplyPlan,money,escape} from '../public/shop.mjs'
 const sample={small_sen:1600,large_sen:2500,shipping_sen:650,taking_orders:true,available_g:400}
 test('Shared grams and integer sen for two sizes',()=>{
  assert.deepEqual(summary({150:1,250:1},sample),{count:2,grams:400,subtotal:4100,total:4750,open:true})
@@ -15,7 +15,7 @@ test('Untrusted cart values',()=>{
  assert.equal(clamp(21),20)
  assert.equal(escape('<i>"'),"&#60;i&#62;&#34;")
 })
-test('Use only complete cups',()=>{
- assert.equal(cups(250,15),16)
- assert.equal(cups(150,15),10)
+test('Service planner covers the order and minimises unused beans',()=>{
+ assert.deepEqual(supplyPlan(20,'espresso'),{small:1,large:1,grams:360,spare:40})
+ assert.deepEqual(supplyPlan(50,'filter'),{small:0,large:3,grams:750,spare:0})
 })

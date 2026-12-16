@@ -6,7 +6,7 @@ Static storefront for Vercel with Supabase Auth, Postgres and row-level security
 
 The SQL in supabase/migrations was applied to the Sneaky project via its SQL Editor. For a fresh project apply it once, set the project URL and publishable key in public/main.mjs, update the CSP in vercel.json and set the production Site URL under Authentication > URL Configuration.
 
-Sign up normally. In Supabase Auth, verify the exact owner UUID and confirmed email. From a trusted SQL Editor session grant only that UUID shop access, replacing the indicated placeholder first.
+Customer email sign-in is in demo mode. The on-screen demo code creates a tab-only preview, with no authenticated privileges. Configure a custom SMTP sender, use the template in supabase/otp.html for both Confirm sign up and Magic link or OTP, verify 8 digit OTP length, and set demoMode to false in public/main.mjs to enable live codes. Test verification before enabling orders. In Supabase Auth, verify the exact owner UUID and confirmed email. From a trusted SQL Editor session grant only that UUID shop access, replacing the indicated placeholder first.
 
     update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data,'{}'::jsonb) || '{"brew_admin":true}'::jsonb
     where id = 'REPLACE_WITH_CONFIRMED_OWNER_UUID'::uuid and email_confirmed_at is not null;
@@ -15,4 +15,4 @@ Sign out and back in, then choose Admin in the footer. Public registration does 
 
 ## Branding
 
-Replace the header text when the SVG is ready. Configure official brand URLs in the socials object in public/main.mjs. Payment marks indicate planned methods only. Image assets are concept mockups. The Adobe kit loads alongside locally bundled fallback fonts. Confirm brand font licensing and the website domain in Adobe Fonts.
+Replace the header text when the SVG is ready. Configure official brand URLs in the socials object in public/main.mjs. Payment marks indicate planned methods only. Image assets are concept mockups. The Adobe kit uses anisette-petite in weight 700 and loads alongside locally bundled fallback fonts. Confirm brand font licensing and the website domain in Adobe Fonts.
