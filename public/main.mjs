@@ -1,3 +1,4 @@
+import {fields,registration} from './registration.mjs'
 import {clamp,summary,money,listPrices,priceLabel,shiftEstimate,escape as esc} from './shop.mjs'
 const $=sel=>document.querySelector(sel), all=sel=>[...document.querySelectorAll(sel)]
 const isAdminPage=location.pathname.replace(/\/$/,'')==='/admin' && !!$('#admin-entry')
@@ -19,7 +20,7 @@ function previewAccount(view){
  const links=tabs([['account','Profile'],['orders','My orders']],view)
  panel('My account',links+'<p class="fine">Demo profile · Only saved in this tab</p>'+
   (view==='orders'?'<p>No orders yet.</p>'+btn('shop','Shop the brew'):
-   '<p>'+esc(demoProfile.email)+'</p><form data-form="demo">'+addressFields(demoProfile)+'<button class="pill">Save profile</button></form>')+
+   '<p>'+esc(demoProfile.email)+'</p>'+contact(demoProfile)+'<form data-form="demo">'+addressFields(demoProfile)+'<button class="pill">Save profile</button></form>')+
    btn('logout','Sign out','under'),view)
 }
 let sentTo='',resendAt=0,resendTimer
@@ -48,7 +49,7 @@ async function result(query){
   return data
 }
 const mark='<svg><use href="#mark"/></svg>'
-if($('#ticker'))$('#ticker').innerHTML=('<span>'+('Roasted coffee beans'+mark+'Sneaky Brew'+mark+'One roast, two sizes'+mark+'Free brew guide'+mark).repeat(2)+'</span>').repeat(2)
+if($('#ticker'))$('#ticker').innerHTML=('<span>'+('Malaysian brand'+mark+'No sneaky stuff'+mark+'Ships from Malaysia'+mark+'Free brew guide'+mark).repeat(2)+'</span>').repeat(2)
 const socials={Shopee:'',Tiktok:'',Facebook:'',Instagram:'',Threads:''}
 $('#socials').innerHTML=Object.entries(socials).map(([name,url])=>{
  const icon='<img src="vendor/'+name+'.svg" alt="'+(name==='Tiktok'?'TikTok':name)+'">'
@@ -78,7 +79,7 @@ function refresh(){
  all('[data-size]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.size)===size))
  if(settings.small_sen)$('#p150').textContent=priceLabel(settings.small_sen)
  if(settings.large_sen)$('#p250').textContent=priceLabel(settings.large_sen)
- $('#launch').textContent=settings.taking_orders?(settings.available_g<size?'This size is sold out.':''):'Coming soon. Save your favourites in your bag before launch.'
+ $('#launch').textContent=settings.taking_orders?(settings.available_g<size?'This size is sold out.':''):'Orders open soon. Save a bag on this device.'
  $('#add').disabled=!!settings.taking_orders && settings.available_g<size
 }
 
@@ -97,26 +98,36 @@ function cart(){
    return '<div class="item"><img src="pouch.webp" alt=""><div><b>Sneaky Brew · '+g+'g</b><br>'+(p?money(p*bag[g]):'Coffee beans')+'<div class="step"><button data-g="'+g+'" data-step="-1" aria-label="Remove one '+g+'g bag">−</button><b>'+bag[g]+'</b><button data-g="'+g+'" data-step="1" aria-label="Add one '+g+'g bag">+</button></div></div></div>'
  }).join('')
  panel('Your bag',info.count?items+'<b>'+info.grams+'g in total'+(info.subtotal?' · '+money(info.subtotal):'')+'</b>'+
- (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved on this device. Orders open soon.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the brew <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg>'),'bag')
+ (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved here. We’ll ship from Malaysia when orders open.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the brew <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg>'),'bag')
 }
 function menu(open){
  $('#nav').classList.toggle('open',open)
  $('.hamb').setAttribute('aria-expanded',open)
 }
-function auth(){
+let pending=null
+const contact=p=>p?.phone_e164?'<p class="fine">'+esc(p.phone_e164)+' · '+esc(p.heard_about_us)+'</p>':''
+const notice=demoMode?'Demo only. Use sample details. Nothing is sent to our servers.':'We store your number for order enquiries and your answer to learn how customers find us. Only your email is verified.'
+function auth(join=false){
  const manager=adminView(afterLogin)
  if(manager&&!isAdminPage)return
- panel(manager?'Admin login':'Your account',
-  '<p>'+(manager?'Use your authorised shop email.':'Enter your email to sign in or create an account.')+'</p>'+
-  (demoMode?'<p class="fine">Demo mode · No email will be sent.</p>':'')+
-  '<form data-form="email"><label>Email address<input type="email" name="email" autocomplete="email" autocapitalize="none" required value="'+esc(sentTo)+'"></label>'+
-  '<button class="pill">'+(demoMode?'Continue':'Send code')+'</button></form>','email')
+ join=join&&!manager
+ pending=null
+ panel(manager?'Admin login':join?'Create account':'Your account',
+  '<p>'+(manager?'Use your authorised shop email.':join?'Join Sneaky Brew. We’ll use your email for the one-time code.':'Sign in with a one-time email code.')+'</p>'+
+  (demoMode||join?'<p class="fine">'+notice+'</p>':'')+
+  '<form data-form="'+(join?'register':'email')+'"><label>Email address<input type="email" name="email" autocomplete="email" autocapitalize="none" required value="'+esc(sentTo)+'"></label>'+
+  (join?fields:'')+'<button class="pill">'+(demoMode?'Continue':'Send code')+'</button></form>'+
+  (manager?'':join?btn('login','Already a member? Sign in','under'):btn('register','New here? Create account','under')),'email')
+}
+async function saveContact(details){
+ const data=await result(db.auth.updateUser({data:details}))
+ user=data.user
 }
 async function sendCode(email){
  const manager=adminView(afterLogin)
  if(manager&&!isAdminPage)return
  if(email!==sentTo || Date.now()>=resendAt){
-  if(!demoMode)await result(db.auth.signInWithOtp({email,options:{shouldCreateUser:!manager,emailRedirectTo:location.origin+'/'}}))
+  if(!demoMode)await result(db.auth.signInWithOtp({email,options:{shouldCreateUser:!manager&&!!pending,emailRedirectTo:location.origin+'/'}}))
   sentTo=email
   resendAt=Date.now()+(demoMode?0:60000)
  }
@@ -125,7 +136,7 @@ async function sendCode(email){
   '<p class="demo">'+(manager?'Staff access is restricted. Demo codes cannot open this dashboard.':'Use demo code <b>'+testCode+'</b>. No email was sent.')+'</p>':
   '<p>Enter the 8-digit code we sent to your inbox.</p>')+
   '<form data-form="verify"><label>One-time code<input type="text" autocomplete="one-time-code" inputmode="numeric" name="token" pattern="[0-9]{8}" maxlength="8" placeholder="00000000" required></label>'+
-  '<button class="pill">Verify code</button></form>'+btn('resend','Resend code','under')+btn('login','Use another email','under'),'verify')
+  '<button class="pill">Verify code</button></form>'+btn('resend','Resend code','under')+btn(pending?'register':'login','Use another email','under'),'verify')
  const resend=$('[data-act="resend"]')
  clearInterval(resendTimer)
  function tick(){
@@ -190,6 +201,9 @@ async function dashboard(view){
  if(demoMode&&!admin&&!user&&demoProfile)return previewAccount(view)
  if(!db&&!demoMode)return panel('Account','Accounts are temporarily unavailable.')
  if(!user)return auth()
+ if(!admin&&!user.user_metadata?.phone_e164&&!user.app_metadata?.brew_admin){
+   return panel('Finish registration','<p>'+esc(user.email)+'</p><p class="fine">'+notice+'</p><form data-form="complete">'+fields+'<button class="pill">Save details</button></form>'+btn('logout','Sign out','under'))
+ }
  if(admin && user.app_metadata?.brew_admin!==true)return panel('Admin','<p>This account does not have shop management access.</p>'+btn('account','My profile')+btn('logout','Sign out','under'))
  panel(admin?'Shop admin':view==='checkout'?'Checkout':'My account','Loading…',view)
  let html=tabs(admin?[['admin','Orders'],['inventory','Stock & pricing'],['account','Profile']]:[['account','Profile'],['orders','My orders']],view)
@@ -208,7 +222,7 @@ async function dashboard(view){
     const info=summary(bag,settings)
     if(!info.open)return cart()
     html='<p>'+info.count+' bags · '+money(info.subtotal)+'<br>Delivery · '+money(settings.shipping_sen)+'</p><h3>Total '+money(info.total)+'</h3><p>We’ll confirm your request by email. No payment is taken here.</p><form data-form="checkout" data-id="'+crypto.randomUUID()+'">'+addressFields(p,true)+'<button class="pill">Request order</button></form>'+btn('bag','Back to bag','under')
-   }else html+='<p>'+esc(user.email)+'</p><form data-form="account">'+addressFields(p)+'<button class="pill">Save profile</button></form>'+(isAdminPage&&user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
+   }else html+='<p>'+esc(user.email)+'</p>'+contact(user.user_metadata)+'<form data-form="account">'+addressFields(p)+'<button class="pill">Save profile</button></form>'+(isAdminPage&&user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
  }
  if(active===view && dialog.open)panel($('#title').textContent,html+btn('logout','Sign out','under'),view)
 }
@@ -217,7 +231,7 @@ db?.auth.onAuthStateChange((event,session)=>{
  if(event==='INITIAL_SESSION' && (isAdminPage || (newSession&&user)))setTimeout(()=>dashboard(isAdminPage?'admin':'account').catch(handle),0)
  if(event==='SIGNED_OUT'){sentTo='';resendAt=0;dialog.close()}
 })
-dialog.addEventListener('close',()=>{active='';$('#content').replaceChildren()})
+dialog.addEventListener('close',()=>{active='';pending=null;$('#content').replaceChildren()})
 document.addEventListener('click',async e=>{
  const b=e.target.closest('button,a')
  if(!b?.matches('.hamb'))menu(false)
@@ -245,8 +259,9 @@ document.addEventListener('click',async e=>{
   case 'print':window.print();break
   case 'preview':panel('Checkout','<p>'+bag[150]+' × 150g · '+bag[250]+' × 250g</p><p>Subtotal · '+money(summary(bag,settings).subtotal)+'</p><p>Preview only. Delivery is excluded. No order or payment has been submitted.</p>'+btn('bag','Back to bag'));break
   case 'social':panel(b.querySelector('img').alt,'Our official page is coming soon.'+btn('close','Got it'));break
-  case 'privacy':panel('Privacy','<p>Your bag stays on this browser. In demo mode, your email and sample profile stay in this tab until you sign out or close it. Use fictional details to try the forms.</p><p>This shop does not collect card details. Fonts may load from Adobe.</p>');break
+  case 'privacy':panel('Privacy','<p>Your bag stays on this browser. '+notice+'</p><p>This shop does not collect card details. Fonts may load from Adobe.</p>');break
   case 'account':case 'orders':case 'admin':case 'inventory':case 'checkout':await dashboard(d.act);break
+  case 'register':auth(true);break
   case 'login':auth();break
   case 'resend':b.disabled=true;try{await sendCode(sentTo);if(demoMode)setMsg('Demo code refreshed. No email was sent.')}finally{if(b.isConnected)b.disabled=false}break
   case 'logout':setDemo(null);sentTo='';resendAt=0;if(user)await result(db.auth.signOut({scope:'local'}));dialog.close();break
@@ -260,19 +275,30 @@ dialog.addEventListener('submit',async e=>{
  setMsg('Please wait…')
  try{
  switch(form){
-  case 'email':await sendCode(d.email.trim().toLowerCase());break
+  case 'register':pending=registration(d);await sendCode(d.email.trim().toLowerCase());break
+  case 'complete':await saveContact(registration(d));await dashboard(afterLogin);break
+  case 'email':pending=null;await sendCode(d.email.trim().toLowerCase());break
   case 'demo':setDemo({...demoProfile,name:d.customer.trim(),address:d.destination.trim()});setMsg('Saved in this tab.');break
   case 'verify':{
    if(demoMode){
     if(adminView(afterLogin))throw Error('Demo sign-in is disabled for staff.')
     if(d.token!==testCode)throw Error('Try the 8-digit demo code shown above.')
-    setDemo({email:sentTo,name:'',address:''})
+    setDemo({email:sentTo,name:'',address:'',...pending});pending=null
     sentTo='';resendAt=0
     previewAccount(afterLogin);break
    }
    const data=await result(db.auth.verifyOtp({email:sentTo,token:d.token.trim(),type:'email'}))
    if(!data.session)throw Error('Please request another code.')
    user=data.user;sentTo='';resendAt=0
+   const details=pending
+   pending=null
+   if(details&&!user.user_metadata?.phone_e164){
+    try{await saveContact(details)}catch{
+     await dashboard(afterLogin)
+     setMsg('Email verified. Please retry saving your details.')
+     break
+    }
+   }
    await dashboard(afterLogin)
    break
   }

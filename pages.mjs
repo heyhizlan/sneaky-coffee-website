@@ -16,13 +16,15 @@ function page(path,title,description,body){
 
 const shop=home.slice(home.indexOf('<section id="shop"'),home.indexOf('<section class="split trade'))
 const guide=`<section id="lessons" class="reveal grain">
-<div class="lesson-head"><div><small>${icon} Brew guide</small><h2>Let’s <em>brew.</em></h2></div><a href="#sop" class="under">Free café SOP <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<div class="lesson-head"><div><small>${icon} Barista lessons · Free</small><h2>Let’s <em>brew.</em></h2></div><a href="#sop" class="under">Free café SOP <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div>
 <div id="pick" role="group" aria-label="Brewing method"></div>
 <div id="deck" aria-label="Brewing instructions"></div>
 <noscript>Please enable JavaScript for the interactive lessons. The iced latte recipe is below.</noscript>
 </section>`
 const faq=`<section id="faq" class="reveal"><h2>Curious<em>?</em></h2>
 <div>
+<details><summary>Why call it Sneaky Brew?</summary><p>One sip and you wonder what we sneaked in to make you want another. Just coffee beans. We add nothing during roasting. <a href="/our-story">Meet the Malaysian team behind the name.</a></p></details>
+<details><summary>Where do you ship from?</summary><p>We ship from Malaysia. Orders haven’t opened yet. We’ll confirm delivery areas and rates at launch.</p></details>
 <details><summary>What’s the difference between the two bags?</summary><p>Just the weight. You get the same coffee in both. The 150g bag is a good first taste, and the 250g bag gives you more mornings between refills.</p></details>
 <details><summary>Is the brewing guide free?</summary><p>Yes. The recipe is printed on the bag, and you can use our <a href="/brew-guide">interactive lessons and printable café prep sheet</a> without an account.</p></details>
 <details><summary>Can I use this coffee for my stall or café?</summary><p>Yes. Start with one bag to test your menu. Use the <a href="/supply">café supply planner</a> to work out how much coffee to order for service.</p></details>
@@ -31,35 +33,35 @@ const faq=`<section id="faq" class="reveal"><h2>Curious<em>?</em></h2>
 <details><summary>How do I track my order?</summary><p>Open <button class="under" data-act="account">your account</button> to see your order status and tracking number once your parcel ships.</p></details>
 </div></section>`
 
-page('shop','Shop coffee beans','Shop 150g and 250g bags of Sneaky Brew, with a recipe on the pack and a free café prep sheet.',shop+`
+page('shop','Shop coffee beans','Shop 150g and 250g bags of whole coffee beans, shipped from Malaysia with a barista’s recipe on the pack.',shop+`
 <section class="strip reveal"><h2>Serving a crowd?</h2><a class="pill" href="/supply">Plan your supply <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></section>`)
 
-page('our-story','Our story','Why we put the recipe on the coffee bag, and where we want to take Sneaky Brew by 2030.',`
+page('our-story','Our story','Meet Hizlan and Syafiq, the Malaysian duo behind Sneaky Brew, and find out how one more cup gave us our name.',`
 <section class="split reveal intro">
-<div class="copy"><small>${icon} Our story</small><h2>We turned<br>the bag <em>over.</em></h2>
-<p>The front told us where the coffee came from. We turned it over to find out how to make it. We were still guessing.</p>
-<p>That’s where Sneaky Brew started. One coffee, two bag sizes and a recipe where you need it.</p>
-<a class="under" href="/brew-guide">See how it works <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div>
+<div class="copy"><small>${icon} Our story</small><h2>Why <em>Sneaky?</em></h2>
+<p>“Eh, what did you put in this? I just finished one and I already want another.” That’s the joke behind Sneaky Brew.</p>
+<p>The honest answer? Just coffee. We add nothing during roasting. We’re a Malaysian team putting our whole heart and a professional barista’s know-how into every bag.</p>
+<a class="under" href="/brew-guide">Brew it yourself <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div>
 <div class="photo"><img src="workbench.webp" alt="Sketching brewing instructions for the back of the bag"></div></section>
 <section class="belief mission reveal grain">
-<div><small>${icon} Our mission</small><h2>Teach the<br>next brew.</h2></div>
-<div><p>Help someone make a coffee they love, then show them how to make it again. The recipe goes on the bag. The lessons are free.</p>
+<div><small>${icon} Our mission</small><h2>Share the<br>recipe.</h2></div>
+<div><p>We want your second brew to taste as good as your first. So we print the grind, dose and timing on the pack and teach you the rest for free.</p>
 <a href="/brew-guide" class="under">Start a lesson <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div></section>
 <section class="belief vision reveal grain">
 <div><small>${icon} Our vision for 2030</small><h2>Home brewers.<br><em>Shop owners.</em></h2></div>
-<div><p>By 2030, we want more Malaysian home brewers running their own carts and cafés, with a recipe they can pass on to their first hire.</p>
+<div><p>By 2030, we want to see home brewers across Malaysia turn a kitchen recipe into a weekend stall, then teach their first hire how to make it.</p>
 <a href="/supply" class="under">Plan a first shift <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div></section>
 <section class="crew reveal"><small>${icon} Co-founders</small><h2>Behind the <em>brew.</em></h2>
 <div class="profiles">
-<article><img src="designer.webp" width="1254" height="1254" alt="Placeholder portrait for Hizlan in a teal apron" loading="lazy"><h3>Hizlan</h3><b>Designer &amp; Strategist</b><p>Hizlan shapes the brand and turns brewing instructions into steps you can follow before your first coffee.</p></article>
-<article><img src="consultant.webp" width="1254" height="1254" alt="Placeholder portrait for Syafiq in an orange apron" loading="lazy"><h3>Syafiq</h3><b>Specialty Coffee Consultant</b><p>Syafiq works out the grind, dose and timing, then helps cafés get the same result across shifts.</p></article>
+<article><img src="designer.webp" width="1254" height="1254" alt="Placeholder portrait for Hizlan in a teal apron" loading="lazy"><h3>Hizlan</h3><b>Designer &amp; Strategist</b><p>Hizlan designs the pack and makes sure the recipe makes sense even before your morning kopi.</p></article>
+<article><img src="consultant.webp" width="1254" height="1254" alt="Placeholder portrait for Syafiq in an orange apron" loading="lazy"><h3>Syafiq</h3><b>Specialty Coffee Consultant</b><p>Syafiq brings the barista expertise. He tests the grind, dose and timing so you can repeat the recipe at home or behind the bar.</p></article>
 </div><p class="fine">Illustrative portraits pending our team photos.</p></section>`)
 
 page('brew-guide','Free brew guide','Step-by-step lessons for four brewing methods and a printable iced latte SOP for home or café use.',guide+`
 <section id="sop" class="split reveal">
 <div class="copy"><small>${icon} Sneaky Brew · Free café SOP</small>
 <h2>Iced <em>latte.</em></h2>
-<p>One 350ml drink · Espresso machine</p>
+<p>Our go-to for a hot Malaysian afternoon. Makes one 350ml iced latte with an espresso machine.</p>
 <ol>
 <li><b>Dial in.</b> Grind 18g of beans fine. Level and tamp. Aim for 36g of espresso in about 28 seconds.</li>
 <li><b>Build.</b> Add 100g of ice and 150ml of cold milk to the cup. Pour the espresso over the milk and stir.</li>
@@ -71,14 +73,14 @@ page('brew-guide','Free brew guide','Step-by-step lessons for four brewing metho
 <div class="photo"><img src="barista.webp" alt="Espresso going into an iced latte"></div>
 </section>`)
 
-page('supply','Café supply','Cost your first shift, choose bags for your menu and train staff with a free iced latte SOP.',`
+page('supply','Café supply','Plan a Malaysian coffee stall or café shift in RM, choose your beans and train your team with a free iced latte SOP.',`
 <section class="split intro reveal">
-<div class="copy"><small>${icon} Coffee for business</small>
+<div class="copy"><small>${icon} Malaysian café supply</small>
 <h2>What’s left<br><em>after costs?</em></h2>
 <p>Sell 25 iced lattes at RM14 and you’ll take in RM350. In our example, you keep <b>RM60</b> after beans, milk, cups and shift costs.</p>
-<p>Try your own numbers before you book a stall. Then take our free iced latte SOP to your first shift.</p>
+<p>Our beans ship from Malaysia. Use our free barista recipe to test a batch, then run your own numbers before booking a stall.</p>
 <a class="under" href="#plan">Work out my profit <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div>
-<div class="photo"><img src="supply.webp" alt="Café staff setting up a grinder before opening"></div></section>
+<div class="photo earnings"><img src="pos.webp" alt="A KL barista at a till with a hologram showing an example RM60 profit"></div></section>
 <section class="reveal" id="plan">
 <small>${icon} Café calculator</small><h2>Price your <em>shift.</em></h2>
 <p>Change the sample figures to see how your shift could turn out.</p>
@@ -96,12 +98,14 @@ page('supply','Café supply','Cost your first shift, choose bags for your menu a
 <p id="planText" aria-live="polite"></p><button class="pill" data-act="plan">Add bags</button></div>
 </div><p class="fine">Illustration only. The estimate charges the full bag cost, including leftover beans. It excludes taxes and any costs you haven’t entered.</p>
 </section>
+<section class="split reveal"><div class="photo earnings"><img loading="lazy" src="phone.webp" alt="Coffee cart owner checking an example RM60 profit above her phone"></div>
+<div class="copy"><small>${icon} Weekend market</small><h2>Worth the <em>shift?</em></h2><p>That RM60 is an example. Sell the same 25 drinks for RM10 instead of RM14 and you’d lose RM40 with the same costs.</p><p>Try a quieter day in the planner too. Include your stall fee, transport and your own time.</p><a class="under" href="#plan">Test another price <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></div></section>
 <section class="training reveal grain"><small>${icon} Free café SOP</small><h2>One drink. <em>One routine.</em></h2>
 <div class="routine"><div><b>01 / Set up</b><p>Before opening, pull an 18g test shot. Aim for 36g of espresso in about 28 seconds. Write down the grind setting.</p></div>
 <div><b>02 / Practise</b><p>Make your first iced latte with 100g of ice and 150ml of milk. Taste it. Adjust one thing at a time.</p></div>
 <div><b>03 / Hand over</b><p>Print the recipe and leave it beside the grinder. Have your next barista make the same drink, then compare the two.</p></div></div>
 <a class="pill" href="/brew-guide#sop">Get the free prep sheet <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg></a></section>`)
 
-page('faq','Frequently asked questions','Quick answers about Sneaky Brew coffee, recipes, café supply and orders.',faq)
+page('faq','Frequently asked questions','Why Sneaky Brew? Find out what goes into our coffee, how to brew it and where we ship from.',faq)
 page('admin','Shop management','Restricted shop management.',`
 <section id="admin-entry" class="copy"><small>${icon} Sneaky Brew</small><h2>Shop management</h2><p>For authorised store managers.</p><button class="pill" data-act="admin">Open dashboard</button></section>`)

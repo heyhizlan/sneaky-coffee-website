@@ -297,3 +297,9 @@ svg.diag{height:1.05em;width:1.05em;rotate:-45deg;vertical-align:-.18em}
  .training .pill{margin-top:20px}
 }
 @media print{.brew-guide #lessons{display:none}}
+.phone-row{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;min-width:0}
+.panel .phone-row input,.panel select{min-width:0;font-size:16px}
+.panel form{grid-template-columns:minmax(0,1fr)}
+.earnings{min-height:44vw;background:var(--g)}
+.earnings img{object-position:58% 50%}
+@media(max-width:480px){.phone-row{grid-template-columns:1fr;gap:18px}.panel input[type=email]{font-size:16px}}
