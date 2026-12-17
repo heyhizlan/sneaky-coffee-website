@@ -327,3 +327,4 @@ main>section,main>.tape,footer{margin-block:0;border-block:0}
  .panelhead{margin-bottom:18px}
  .phone-row{gap:14px}
 }
+.sub main{background:var(--p);background-clip:content-box}
