@@ -12,3 +12,4 @@ for(const name of ['Shopee','Tiktok','Facebook','Instagram','Threads']){
 }
 
 await import('./pages.mjs')
+await import('./audit-build.mjs')
