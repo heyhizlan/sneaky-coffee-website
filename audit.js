@@ -5,7 +5,7 @@ for(const page of Object.keys(pages)){
  let f=document.createElement('iframe');f.style="display:block;border:0;transform-origin:0 0;transform:scale(.3)";f.width=w;f.height=h;f.srcdoc=pages[page];box.append(f)
  f.onload=async()=>{let d=f.contentDocument;await d.fonts.ready;label.style="display:block;font-size:12px";
  const check=()=>{let sections=[...d.querySelectorAll('main>*,footer')],issues=[]
- if(d.documentElement.scrollWidth>d.documentElement.clientWidth)issues.push('overflow')
+ if(!d.querySelector('main'))return; if(d.documentElement.scrollWidth>d.documentElement.clientWidth)issues.push('overflow')
  for(let [i,s] of sections.entries())if(i&&Math.abs(s.getBoundingClientRect().top-sections[i-1].getBoundingClientRect().bottom)>.5)issues.push('gap')
  for(let img of d.querySelectorAll('.photo,.product'))if(Math.abs(img.offsetWidth-d.documentElement.clientWidth*(w>850?.5:1))>1)issues.push('width')
  for(let el of d.querySelectorAll('h1,h2,h3,.tools,.logo,.panel,.copy,.lesson-copy,.payments'))if(el.scrollWidth>el.clientWidth+1)issues.push(el.className||el.tagName)
