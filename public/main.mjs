@@ -1,4 +1,4 @@
-import {fields,registration} from './registration.mjs'
+import {fields,registration,contactFields} from './registration.mjs'
 import {clamp,summary,money,listPrices,priceLabel,shiftEstimate,escape as esc} from './shop.mjs'
 const $=sel=>document.querySelector(sel), all=sel=>[...document.querySelectorAll(sel)]
 const isAdminPage=location.pathname.replace(/\/$/,'')==='/admin' && !!$('#admin-entry')
@@ -19,8 +19,8 @@ function previewAccount(view){
  if(view==='checkout')return cart()
  const links=tabs([['account','Profile'],['orders','My orders']],view)
  panel('My account',links+'<p class="fine">Demo profile · Only saved in this tab</p>'+
-  (view==='orders'?'<p>No orders yet.</p>'+btn('shop','Shop the brew'):
-   '<p>'+esc(demoProfile.email)+'</p>'+contact(demoProfile)+'<form data-form="demo">'+addressFields(demoProfile)+'<button class="pill">Save profile</button></form>')+
+  (view==='orders'?'<p>No orders yet.</p>'+btn('shop','Shop the beans'):
+   '<p>'+esc(demoProfile.email)+'</p><form data-form="demo">'+addressFields(demoProfile,false,demoProfile)+'<button class="pill">Save profile</button></form>')+
    btn('logout','Sign out','under'),view)
 }
 let sentTo='',resendAt=0,resendTimer
@@ -95,17 +95,16 @@ function cart(){
  const info=summary(bag,settings)
  const items=[150,250].filter(g=>bag[g]).map(g=>{
    const p=g===150?settings.small_sen:settings.large_sen
-   return '<div class="item"><img src="pouch.webp" alt=""><div><b>Sneaky Brew · '+g+'g</b><br>'+(p?money(p*bag[g]):'Coffee beans')+'<div class="step"><button data-g="'+g+'" data-step="-1" aria-label="Remove one '+g+'g bag">−</button><b>'+bag[g]+'</b><button data-g="'+g+'" data-step="1" aria-label="Add one '+g+'g bag">+</button></div></div></div>'
+   return '<div class="item"><img src="pouch.webp" alt=""><div><b>Sneaky Beans · '+g+'g</b><br>'+(p?money(p*bag[g]):'Coffee beans')+'<div class="step"><button data-g="'+g+'" data-step="-1" aria-label="Remove one '+g+'g bag">−</button><b>'+bag[g]+'</b><button data-g="'+g+'" data-step="1" aria-label="Add one '+g+'g bag">+</button></div></div></div>'
  }).join('')
  panel('Your bag',info.count?items+'<b>'+info.grams+'g in total'+(info.subtotal?' · '+money(info.subtotal):'')+'</b>'+
- (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved here. We’ll ship from Malaysia when orders open.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the brew <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg>'),'bag')
+ (info.open?btn('checkout','Checkout'):(settings.taking_orders?'<p>There’s less coffee left than you’ve selected. Reduce the quantity to continue.</p>':'<p>Your bag is saved here. We’ll ship from Malaysia when orders open.</p>'+btn('preview','Preview checkout')))+btn('shop','Continue shopping','under'):'<p>Looks like you’re out of coffee.</p>'+btn('shop','Shop the beans <svg class="diag" aria-hidden="true"><use href="#arrow"/></svg>'),'bag')
 }
 function menu(open){
  $('#nav').classList.toggle('open',open)
  $('.hamb').setAttribute('aria-expanded',open)
 }
 let pending=null
-const contact=p=>p?.phone_e164?'<p class="fine">'+esc(p.phone_e164)+' · '+esc(p.heard_about_us)+'</p>':''
 const notice=demoMode?'Demo only. Use sample details. Nothing is sent to our servers.':'We store your number for order enquiries and your answer to learn how customers find us. Only your email is verified.'
 function auth(join=false){
  const manager=adminView(afterLogin)
@@ -113,7 +112,7 @@ function auth(join=false){
  join=join&&!manager
  pending=null
  panel(manager?'Admin login':join?'Create account':'Your account',
-  '<p>'+(manager?'Use your authorised shop email.':join?'Join Sneaky Brew. We’ll use your email for the one-time code.':'Sign in with a one-time email code.')+'</p>'+
+  '<p>'+(manager?'Use your authorised shop email.':join?'Join Sneaky Beans. We’ll use your email for the one-time code.':'Sign in with a one-time email code.')+'</p>'+
   (demoMode||join?'<p class="fine">'+notice+'</p>':'')+
   '<form data-form="'+(join?'register':'email')+'"><label>Email address<input type="email" name="email" autocomplete="email" autocapitalize="none" required value="'+esc(sentTo)+'"></label>'+
   (join?fields:'')+'<button class="pill">'+(demoMode?'Continue':'Send code')+'</button></form>'+
@@ -185,7 +184,7 @@ if($('#estimate')){
  calculate()
 }
 const tabs=(items,selected)=>'<div class="tabs">'+items.map(([key,label])=>'<button data-act="'+key+'" aria-pressed="'+(selected===key)+'">'+label+'</button>').join('')+'</div>'
-const addressFields=(p={},required=false)=>'<label>Full name<input autocomplete="name" maxlength="90" name="customer" required value="'+esc(p?.name)+'"></label><label>Delivery address<textarea name="destination" autocomplete="street-address" maxlength="450" placeholder="Street, city, postcode and state" '+(required?'required minlength="10"':'')+'>'+esc(p?.address)+'</textarea></label>'
+const addressFields=(p={},required=false,details={})=>'<label>Full name<input autocomplete="name" maxlength="90" name="customer" required value="'+esc(p?.name)+'"></label>'+(required?'':contactFields(details))+'<label>Delivery address<textarea name="destination" autocomplete="street-address" maxlength="450" placeholder="Street, city, postcode and state" '+(required?'required minlength="10"':'')+'>'+esc(p?.address)+'</textarea></label>'
 const statuses=['Requested','Confirmed','Packed','Shipped','Delivered','Cancelled']
 function orderRows(orders,admin){
  return orders.map(o=>'<details><summary>#'+esc(o.id.slice(0,8))+' · '+esc(o.status)+' · '+money(o.total_sen)+'</summary><p>'+new Date(o.created_at).toLocaleDateString('en-MY')+'<br>'+o.small_qty+' × 150g · '+o.large_qty+' × 250g<br>'+esc(o.recipient)+'<br>'+esc(o.address)+'<br>'+(admin?esc(o.email):'Tracking · '+esc(o.tracking||'Pending'))+'</p>'+
@@ -201,7 +200,7 @@ async function dashboard(view){
  if(demoMode&&!admin&&!user&&demoProfile)return previewAccount(view)
  if(!db&&!demoMode)return panel('Account','Accounts are temporarily unavailable.')
  if(!user)return auth()
- if(!admin&&!user.user_metadata?.phone_e164&&!user.app_metadata?.brew_admin){
+ if(!admin&&view!=='account'&&!user.user_metadata?.phone_e164&&!user.app_metadata?.brew_admin){
    return panel('Finish registration','<p>'+esc(user.email)+'</p><p class="fine">'+notice+'</p><form data-form="complete">'+fields+'<button class="pill">Save details</button></form>'+btn('logout','Sign out','under'))
  }
  if(admin && user.app_metadata?.brew_admin!==true)return panel('Admin','<p>This account does not have shop management access.</p>'+btn('account','My profile')+btn('logout','Sign out','under'))
@@ -222,7 +221,7 @@ async function dashboard(view){
     const info=summary(bag,settings)
     if(!info.open)return cart()
     html='<p>'+info.count+' bags · '+money(info.subtotal)+'<br>Delivery · '+money(settings.shipping_sen)+'</p><h3>Total '+money(info.total)+'</h3><p>We’ll confirm your request by email. No payment is taken here.</p><form data-form="checkout" data-id="'+crypto.randomUUID()+'">'+addressFields(p,true)+'<button class="pill">Request order</button></form>'+btn('bag','Back to bag','under')
-   }else html+='<p>'+esc(user.email)+'</p>'+contact(user.user_metadata)+'<form data-form="account">'+addressFields(p)+'<button class="pill">Save profile</button></form>'+(isAdminPage&&user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
+   }else html+='<p>'+esc(user.email)+'</p><form data-form="account">'+addressFields(p,false,user.user_metadata)+'<button class="pill">Save profile</button></form>'+(isAdminPage&&user.app_metadata?.brew_admin?btn('admin','Shop admin','under'):'')
  }
  if(active===view && dialog.open)panel($('#title').textContent,html+btn('logout','Sign out','under'),view)
 }
@@ -278,7 +277,7 @@ dialog.addEventListener('submit',async e=>{
   case 'register':pending=registration(d);await sendCode(d.email.trim().toLowerCase());break
   case 'complete':await saveContact(registration(d));await dashboard(afterLogin);break
   case 'email':pending=null;await sendCode(d.email.trim().toLowerCase());break
-  case 'demo':setDemo({...demoProfile,name:d.customer.trim(),address:d.destination.trim()});setMsg('Saved in this tab.');break
+  case 'demo':setDemo({...demoProfile,...registration(d),name:d.customer.trim(),address:d.destination.trim()});setMsg('Saved in this tab.');break
   case 'verify':{
    if(demoMode){
     if(adminView(afterLogin))throw Error('Demo sign-in is disabled for staff.')
@@ -294,7 +293,7 @@ dialog.addEventListener('submit',async e=>{
    pending=null
    if(details&&!user.user_metadata?.phone_e164){
     try{await saveContact(details)}catch{
-     await dashboard(afterLogin)
+     panel('Finish registration','<form data-form="complete">'+contactFields(details)+'<button class="pill">Save details</button></form>'+btn('logout','Sign out','under'))
      setMsg('Email verified. Please retry saving your details.')
      break
     }
@@ -302,7 +301,7 @@ dialog.addEventListener('submit',async e=>{
    await dashboard(afterLogin)
    break
   }
-  case 'account':await result(db.from('brew_profiles').upsert({id:user.id,name:d.customer.trim(),address:d.destination.trim()}));setMsg('Profile saved.');break
+  case 'account':await saveContact(registration(d));await result(db.from('brew_profiles').upsert({id:user.id,name:d.customer.trim(),address:d.destination.trim()}));setMsg('Profile saved.');break
   case 'inventory':{
     const values={available_g:+d.available_g,taking_orders:!!d.taking_orders}
     for(const key of ['small_sen','large_sen','shipping_sen'])values[key]=Math.round(d[key]*100)

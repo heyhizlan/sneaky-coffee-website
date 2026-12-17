@@ -15,9 +15,16 @@ export function registration({country,mobile,source}){
  if(!pattern.test(number))throw Error('Enter a valid mobile number for '+name+' ('+code+').')
  return {phone_country:country,phone_code:code,phone_e164:code+number,heard_about_us:source}
 }
-export const fields=`
+export function contactFields(profile={}){
+ const [country,,code]=countries.find(([id])=>id===profile.phone_country)||countries[0]
+ const phone=String(profile.phone_e164||'')
+ const local=phone.startsWith(code)?phone.slice(code.length):''
+ const mobile=/^\d{7,12}$/.test(local)?local:''
+ return `
 <div class="phone-row">
-<label>Country code<select name="country" required>${countries.map(([id,name,code])=>'<option value="'+id+'">'+name+' ('+code+')</option>').join('')}</select></label>
-<label>Mobile number<input name="mobile" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="24" required></label>
+<label>Country code<select name="country" required>${countries.map(([id,name,code])=>'<option value="'+id+'"'+(id===country?' selected':'')+'>'+name+' ('+code+')</option>').join('')}</select></label>
+<label>Mobile number<input name="mobile" value="${mobile}" type="tel" autocomplete="tel-national" inputmode="tel" maxlength="24" required></label>
 </div>
-<label>How did you hear about us?<select name="source" required><option value="">Choose one</option>${sources.map(s=>'<option>'+s+'</option>').join('')}</select></label>`
+<label>How did you hear about us?<select name="source" required><option value="">Choose one</option>${sources.map(s=>'<option'+(s===profile.heard_about_us?' selected':'')+'>'+s+'</option>').join('')}</select></label>`
+}
+export const fields=contactFields()

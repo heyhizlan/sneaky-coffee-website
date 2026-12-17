@@ -1,4 +1,4 @@
-# Sneaky Brew
+# Sneaky Beans
 
 Static storefront for Vercel with Supabase Auth, Postgres and row-level security. Run npm install, npm test, npm run build and npm start. The server listens at http://127.0.0.1:4141. Publish only public/ after the build. The included project URL and publishable key are client configuration. Never include service credentials in this repository.
 

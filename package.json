@@ -1,5 +1,5 @@
 {
-  "name": "sneaky-brew",
+  "name": "sneaky-beans",
   "version": "1.0.0",
   "private": true,
   "scripts": {
@@ -14,4 +14,3 @@
     "simple-icons": "14.15.0"
   }
 }
-

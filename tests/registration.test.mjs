@@ -16,3 +16,14 @@ test('Reject unknown referrals, invalid numbers and mismatched dial codes',()=>{
  for(const [country,mobile,source='Other'] of [['US','9999999999'],['SG','+60123456789'],['MY','123'],['MY','0123456789',''],['ID','812abcd789'],['SG','81234567','fake']])
   assert.throws(()=>registration({country,mobile,source}))
 })
+import {contactFields} from '../public/registration.mjs'
+test('Empty and saved profiles both have editable registration fields',()=>{
+ const blank=contactFields()
+ assert.match(blank,/name="mobile" value=""/)
+ assert.match(blank,/How did you hear about us/)
+ const saved=contactFields(registration({country:'SG',mobile:'81234567',source:'Shopee'}))
+ assert.match(saved,/value="SG" selected/)
+ assert.match(saved,/value="81234567"/)
+ assert.match(saved,/selected>Shopee/)
+ assert.doesNotMatch(contactFields({phone_e164:'+60" onfocus="bad'}),/onfocus/)
+})

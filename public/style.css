@@ -70,7 +70,6 @@ small{font-size:13px;font-weight:850;letter-spacing:.12em;text-transform:upperca
 small svg{width:20px}
 h2,.sub h1{font-size:clamp(42px,4.65vw,90px)}
 .copy p,details p,.recipe p{margin:1.2em 0;font-size:clamp(17px,1.32vw,24px);max-width:35em;line-height:1.55}
-#shop{border-top:1px solid #004a3b30}
 .product{background:var(--g);display:grid;place-items:center;overflow:hidden;order:2;position:relative}
 #pattern{inset:-10%;position:absolute;background:url(pattern.svg) repeat;background-size:290px;animation:pattern 32s linear infinite}
 .product img{width:51%;z-index:1;filter:drop-shadow(12px 24px 24px #001b17b0);transition:.7s}
@@ -132,8 +131,8 @@ body:has(dialog[open]){overflow:hidden}
 .panel summary{font-size:17px}
 .panel details p{font-size:16px;white-space:pre-line}
 .panel .pill{font-size:17px}
-.reveal.waiting{opacity:0;transform:translateY(32px)}
-.reveal{transition:opacity .7s,transform .75s}
+.reveal.waiting{opacity:0}
+.reveal{transition:opacity .7s}
 @keyframes slide{from{transform:translateX(100%)}}
 @keyframes arrive{from{opacity:0;transform:translateY(35px)}}
 @keyframes spin{to{transform:rotate(360deg)}}
@@ -181,10 +180,9 @@ nav a[aria-current]{text-decoration:underline;text-decoration-color:var(--o);tex
 .sub main>.intro .copy,.sub main>#shop .copy{padding-block:clamp(65px,6.3vw,130px)}
 .sub .intro{min-height:calc(88svh - 85px)}
 .future small:not(:first-child){margin:45px 0 12px}
-.future,.trade{border-top:1px solid #004a3b44}
-.strip{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:5vw var(--pad);border-top:1px solid #004a3b44}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:24px;padding:5vw var(--pad);}
 .strip h2{font-size:clamp(32px,3vw,58px)}.strip .pill{flex:none}
-.plan{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;padding:6vw var(--pad);border-top:1px solid #004a3b44}
+.plan{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:6vw;padding:6vw var(--pad);}
 .plan .panel{display:grid;gap:16px;padding:0}
 .plan .panel label{display:grid}
 #sop ol{padding-left:1.3em}#sop li{margin-bottom:1em}
@@ -239,7 +237,6 @@ svg.diag{height:1.05em;width:1.05em;rotate:-45deg;vertical-align:-.18em}
 .profiles h3{font-size:clamp(34px,3.6vw,74px);margin-bottom:9px}
 .profiles b,.routine b{font-size:clamp(18px,1.65vw,32px);letter-spacing:-.025em}
 .profiles p{margin-top:8px}
-#plan{border-bottom:1px solid #004a3b60}
 #plan>p.fine{font-size:14px;max-width:65em;margin-bottom:0}
 .calc{align-items:stretch;margin-top:36px}
 #estimate{padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px;align-content:center}
@@ -300,6 +297,33 @@ svg.diag{height:1.05em;width:1.05em;rotate:-45deg;vertical-align:-.18em}
 .phone-row{display:grid;grid-template-columns:1.15fr 1fr;gap:12px;min-width:0}
 .panel .phone-row input,.panel select{min-width:0;font-size:16px}
 .panel form{grid-template-columns:minmax(0,1fr)}
-.earnings{min-height:44vw;background:var(--g)}
-.earnings img{object-position:58% 50%}
+.earnings{background:var(--g)}
+.earnings img{object-position:center}
 @media(max-width:480px){.phone-row{grid-template-columns:1fr;gap:18px}.panel input[type=email]{font-size:16px}}
+main>section,main>.tape,footer{margin-block:0;border-block:0}
+.split>*{min-width:0}
+.split>.photo,.split>.product{width:100%;justify-self:stretch}
+.photo img{display:block}
+.panel :is(input,textarea,select){min-width:0;font-size:16px}
+@media(min-width:851px){
+ .split{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .earnings{min-height:38vw}
+}
+@media(max-width:850px){
+ .split{grid-template-columns:minmax(0,1fr)}
+ .split>.photo,.split>.product{min-height:0;height:auto;aspect-ratio:1.15;align-self:start}
+ .split>.earnings{aspect-ratio:5/4}
+ .logo{font-size:clamp(12px,3.65vw,17px)}
+ .tools{flex-shrink:0}
+ .base{flex-wrap:wrap}
+ .actions,.buy,.lesson-actions{flex-wrap:wrap}
+ .bill{overflow-wrap:anywhere}
+}
+@media(max-width:420px){
+ #estimate{grid-template-columns:minmax(0,1fr)}
+ #estimate .both{grid-column:auto}
+ .panelhead h2{overflow-wrap:anywhere}
+ .panel{padding:22px}
+ .panelhead{margin-bottom:18px}
+ .phone-row{gap:14px}
+}
